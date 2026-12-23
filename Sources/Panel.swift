@@ -215,7 +215,7 @@ struct PanelView: View {
 
     @ViewBuilder private func content(for provider: Provider) -> some View {
         let data = model.data[provider] ?? ProviderData()
-        notice(for: provider, data.state)
+        notice(for: provider, data)
         if let first = data.limits.first { mainCard(first) }
         let others = Array(data.limits.dropFirst())
         if !others.isEmpty {
@@ -227,12 +227,12 @@ struct PanelView: View {
         }
     }
 
-    @ViewBuilder private func notice(for provider: Provider, _ state: UsageState) -> some View {
-        switch state {
+    @ViewBuilder private func notice(for provider: Provider, _ data: ProviderData) -> some View {
+        switch data.state {
         case .signedOut:
             message(provider.signedOutText, signIn: provider)
         case .expired:
-            message(provider.expiredText, signIn: provider)
+            message(provider.expiredText(updatedAt: data.limits.isEmpty ? nil : data.updatedAt), signIn: provider)
         case .failure(let text):
             message(text)
         case .loading:

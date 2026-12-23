@@ -4,6 +4,7 @@ A small macOS menu bar app that shows your Claude usage limits.
 
 - **Menu bar:** the rounded border fills from 0 to 100% of the 5-hour window, with the value in the middle. Green on pace, orange when you are burning faster than average, red from 90%.
 - **Panel:** 5-hour window, weekly limit and per-model weekly limits (e.g. Fable) when your plan has them, each with its time to reset.
+- **Sign-in expired:** Claude Code renews its sign-in only while you use it. Until then the last reading stays in the menu bar, dimmed, and the panel shows its time.
 - **Signed out:** the icon changes and a click starts `claude auth login`.
 - Refreshes every minute and can open at login.
 
@@ -29,7 +30,7 @@ Each provider reads the sign-in that its own tool already stored on your Mac, an
 
 | Provider | Where the sign-in comes from | Limits shown |
 | --- | --- | --- |
-| Claude | Claude Code (Keychain) | 5-hour, weekly, per-model weekly |
+| Claude | Claude Code (Keychain or `~/.claude/.credentials.json`, whichever is newer) | 5-hour, weekly, per-model weekly |
 | Codex | `~/.codex/auth.json` | 5-hour and weekly windows |
 | Gemini | `~/.gemini/oauth_creds.json` (Gemini CLI) | Pro and Flash daily quota |
 | Cursor | The Cursor app's local session | Plan and on-demand usage |
@@ -56,7 +57,7 @@ Needs the Apple Command Line Tools (`xcode-select --install`). Clone the reposit
 
 ## How it works, and what to know before using it
 
-- It reads the access token that Claude Code stores in your Keychain (`Claude Code-credentials`). It never changes it, and sends it only to `api.anthropic.com`.
+- It reads the access token that Claude Code stores in your Keychain (`Claude Code-credentials`) or in `~/.claude/.credentials.json`, whichever is newer. It never changes it, and sends it only to `api.anthropic.com`.
 - It calls `https://api.anthropic.com/api/oauth/usage`, which is **not a documented API**: it can change or stop working at any time.
 - Anthropic states that subscription sign-in is intended for Claude Code and its own apps ([details](https://code.claude.com/docs/en/legal-and-compliance)). Using it from this app is at your own risk.
 

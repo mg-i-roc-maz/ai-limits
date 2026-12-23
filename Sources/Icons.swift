@@ -51,11 +51,14 @@ private func drawTag(_ tag: String, _ compact: Bool) {
 
 /// The border is the 0-100 bar, coloured by pace, with the number in the middle.
 /// `tag` is the provider code (shown when several providers are active);
-/// `sweep` (0...1) is the position of the light running along the border while refreshing.
-func barIcon(number: Int?, text: String, tint: NSColor, tag: String?, reset: String? = nil, sweep: Double?) -> NSImage {
+/// `sweep` (0...1) is the position of the light running along the border while refreshing;
+/// `dimmed` marks a value that can no longer be refreshed.
+func barIcon(number: Int?, text: String, tint: NSColor, tag: String?, reset: String? = nil, sweep: Double?,
+             dimmed: Bool = false) -> NSImage {
     let compact = reset != nil
     let offset: CGFloat = tag == nil ? 0 : tagWidth
     let image = NSImage(size: NSSize(width: gaugeWidth + offset, height: iconHeight(compact)), flipped: false) { r in
+        if dimmed { NSGraphicsContext.current?.cgContext.setAlpha(0.5) }
         if let tag = tag { drawTag(tag, compact) }
         let area = gaugeArea(offset, compact)
         let radius = cornerRadius(compact)
