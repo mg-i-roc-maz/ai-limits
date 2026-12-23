@@ -53,9 +53,15 @@ enum Provider: String, CaseIterable, Identifiable {
         self == .cursor ? L("Apri Cursor", "Open Cursor") : L("Accedi…", "Sign in…")
     }
 
-    var expiredText: String {
-        L("Accesso scaduto: usa \(name) per rinnovarlo, oppure accedi di nuovo.",
-          "Sign-in expired: use \(name) to renew it, or sign in again.")
+    /// `updatedAt` is the time of the last reading, when there is one still on display.
+    func expiredText(updatedAt: Date?) -> String {
+        let tool = self == .claude ? "Claude Code" : name
+        if let at = updatedAt {
+            return L("Dati delle \(clockTime(at)): si aggiornano quando usi \(tool), oppure accedi di nuovo.",
+                     "Data as of \(clockTime(at)): it updates when you use \(tool), or sign in again.")
+        }
+        return L("Accesso scaduto: usa \(tool) per rinnovarlo, oppure accedi di nuovo.",
+                 "Sign-in expired: use \(tool) to renew it, or sign in again.")
     }
 
     /// Command run in Terminal to sign in (nil for apps that are opened instead).

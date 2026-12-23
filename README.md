@@ -4,6 +4,7 @@ A small macOS menu bar app that shows your Claude usage limits.
 
 - **Menu bar:** the rounded border fills from 0 to 100% of the 5-hour window, with the value in the middle. Green on pace, orange when you are burning faster than average, red from 90%.
 - **Panel:** 5-hour window, weekly limit and per-model weekly limits (e.g. Fable) when your plan has them, each with its time to reset.
+- **Sign-in expired:** Claude Code renews its sign-in only while you use it. Until then the last reading stays in the menu bar, dimmed, and the panel shows its time.
 - **Signed out:** the icon changes and a click starts `claude auth login`.
 - Refreshes every minute and can open at login.
 

@@ -188,20 +188,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .signedOut:
             icon = signedOutIcon(tag: tag)
             help = "\(provider.name): " + L("disconnesso, clicca per accedere", "signed out, click to sign in")
-        case .expired:
+        case .expired where data.limits.isEmpty:
             icon = barIcon(number: nil, text: "–", tint: .labelColor, tag: tag, sweep: sweep)
             help = "\(provider.name): " + L("accesso scaduto", "sign-in expired")
         default:
             if let limit = data.limits.first {
+                var expired = false
+                if case .expired = data.state { expired = true }
                 let remaining = model.settings.showRemaining
                 let value = displayValue(limit, remaining: remaining)
                 var text = "\(value)"
                 if hovered == provider, let reset = hoverReset(limit) { text = reset }
-                icon = barIcon(number: value, text: text, tint: tintColor(limit), tag: tag, sweep: sweep)
+                icon = barIcon(number: value, text: text, tint: tintColor(limit), tag: tag, sweep: sweep,
+                               dimmed: expired)
                 help = "\(provider.name), \(limit.name): \(value)% "
                     + (remaining ? L("rimanente", "remaining") : L("usato", "used"))
                 if let end = limit.reset, end > Date() {
                     help += " · " + L("reset tra ", "reset in ") + shortDuration(end)
+                }
+                if expired, let at = data.updatedAt {
+                    help += " · " + L("dati delle ", "as of ") + clockTime(at)
                 }
             } else if case .failure = data.state {
                 icon = barIcon(number: nil, text: "!", tint: .labelColor, tag: tag, sweep: sweep)
