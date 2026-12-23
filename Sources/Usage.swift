@@ -42,15 +42,25 @@ func readCredentials() -> Reading {
     process.waitUntilExit()
     let status = process.terminationStatus
 
-    if status == 0, let found = decode(payload) { return .found(found) }
+    let keychain = status == 0 ? decode(payload) : nil
 
-    let file = FileManager.default.homeDirectoryForCurrentUser
+    let path = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent(".claude/.credentials.json")
-    if let saved = try? Data(contentsOf: file), let found = decode(saved) { return .found(found) }
+    let file = (try? Data(contentsOf: path)).flatMap(decode)
+
+    if let found = newest(keychain, file) { return .found(found) }
 
     // 44 = item not found in the Keychain
     if status == 44 || status == 0 { return .missing }
     return .failure(L("Accesso al Portachiavi negato", "Keychain access denied") + " (\(status))")
+}
+
+/// Claude Code can renew the sign-in in one place only (the file, when it cannot write to the
+/// Keychain) and leave the other one expired, so the latest expiry wins. Ties go to the Keychain.
+func newest(_ keychain: Credentials?, _ file: Credentials?) -> Credentials? {
+    guard let keychain = keychain else { return file }
+    guard let file = file, let keychainExpiry = keychain.expiry, let fileExpiry = file.expiry else { return keychain }
+    return fileExpiry > keychainExpiry ? file : keychain
 }
 
 private func decode(_ payload: Data) -> Credentials? {
